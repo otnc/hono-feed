@@ -74,6 +74,16 @@ describe('toOPML', () => {
       toOPML({ outlines: [{ text: 'a', children: [{ text: 'ok' }, { text: '' }] }] }),
     ).toThrow(/outlines\[0\]\.children\[1\] "text" is required/)
   })
+
+  it('rejects an invalid dateCreated or dateModified instead of writing "Invalid Date"', () => {
+    const invalid = new Date('nope')
+    expect(() => toOPML({ dateCreated: invalid, outlines: [] })).toThrow(
+      /OPML "dateCreated" must be a valid Date/,
+    )
+    expect(() => toOPML({ dateModified: invalid, outlines: [] })).toThrow(
+      /OPML "dateModified" must be a valid Date/,
+    )
+  })
 })
 
 describe('serveOpml', () => {

@@ -219,6 +219,12 @@ describe('lintInput rules', () => {
     expect(lintInput(fine, 'atom')).toEqual([])
   })
 
+  it('does not mistake attributes that merely end in src/href for URL attributes', () => {
+    const lazy = withItem({ content: '<img data-src="/lazy.png" src="https://a.test/a.png">' })
+    expect(lintInput(lazy, 'atom')).toEqual([])
+    expect(lintInput(withItem({ content: '<a data-href="/x" nohref="/y">' }), 'atom')).toEqual([])
+  })
+
   it('flags an enclosure with no type or a zero length', () => {
     const noLength = withItem({ enclosure: { url: 'https://a.test/a.mp3', type: 'audio/mpeg' } })
     expect(lintInput(noLength, 'rss')).toEqual([expect.stringMatching(/no "length"/)])

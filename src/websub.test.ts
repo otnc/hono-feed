@@ -91,6 +91,23 @@ describe('notifyHub', () => {
     ])
   })
 
+  it("discards each hub's response body so its connection can be reused", async () => {
+    const cancel = vi.fn()
+    stubFetch(() => new Response(new ReadableStream({ cancel }), { status: 202 }))
+    await notifyHub(
+      ['https://hub-a.example.com/', 'https://hub-b.example.com/'],
+      'https://example.com/feed.xml',
+    )
+    expect(cancel).toHaveBeenCalledTimes(2)
+  })
+
+  it('still reports the status when discarding the body fails', async () => {
+    const errored = new ReadableStream({ start: (controller) => controller.error(new Error('x')) })
+    stubFetch(() => new Response(errored, { status: 202 }))
+    const results = await notifyHub('https://hub.example.com/', 'https://example.com/feed.xml')
+    expect(results).toEqual([{ hub: 'https://hub.example.com/', ok: true, status: 202 }])
+  })
+
   it('passes an AbortSignal through to fetch', async () => {
     const fetchMock = stubFetch(() => new Response(null, { status: 204 }))
     const controller = new AbortController()

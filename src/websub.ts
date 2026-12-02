@@ -48,6 +48,8 @@ export async function notifyHub(
           body: encodedBody,
           signal: options.signal,
         })
+        // Nothing reads the hub's reply. Cancelling the body releases the connection now instead of at garbage collection; the status is already known, so a failed cancel changes nothing.
+        await res.body?.cancel().catch(() => {})
         return { hub: h, ok: res.ok, status: res.status }
       } catch {
         return { hub: h, ok: false, status: 0 }

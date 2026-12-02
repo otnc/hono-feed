@@ -720,7 +720,7 @@ describe('toRSS', () => {
       expect(out).toContain('<image rdf:about="https://example.com/icon.png">')
     })
 
-    it('omits the image <link> when the channel has no home link', () => {
+    it('falls back to the feed URI for the required image <link> when the channel has no home link', () => {
       const out = toRSS(
         {
           options: {
@@ -733,7 +733,7 @@ describe('toRSS', () => {
         { rssVersion: '1.0', feedUrl: 'https://example.com/feed' },
       )
       const img = out.match(/<image rdf:about="[^"]+">([\s\S]*?)<\/image>/)?.[1] ?? ''
-      expect(img).not.toContain('<link>')
+      expect(img).toContain('<link>https://example.com/feed</link>')
     })
 
     it('emits dc:creator for the item author', () => {
