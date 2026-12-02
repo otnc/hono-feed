@@ -10,7 +10,7 @@ export function toRSS10(input: FeedInput, opts: SerializeOptions): string {
 
   const feedUri = rdfFeedUri(options, opts, '1.0')
   const home = absolutize(options.link, base)
-  const imageUrl = options.image ? absolutize(options.image, base) : undefined
+  const imageUrl = absolutize(options.image, base)
 
   const seq: Node[] = []
   const itemNodes: Node[] = []

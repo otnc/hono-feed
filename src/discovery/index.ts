@@ -1,6 +1,7 @@
 import type { MiddlewareHandler } from 'hono'
 import { FEED_FORMATS } from '../types'
 import { FEED_MIME_TYPES } from '../utils/mime'
+import { extValue } from '../utils/rfc8187'
 import { absolutize } from '../utils/url'
 import { escapeAttr } from '../utils/xml'
 
@@ -70,19 +71,11 @@ function encodeHref(href: string): string {
 // Printable ASCII without `"` or `\`, so it fits an RFC 8288 quoted-string unescaped (receivers' quoted-pair support is spotty, so those two fall through to `title*`).
 const PLAIN_TITLE = /^[ !#-[\]-~]*$/
 
-// RFC 8187 attr-char, as what encodeURIComponent leaves raw minus what 8187 doesn't allow.
-const RFC8187_EXTRA = /[*'()]/g
-
 /**
  * Serialize the title as a plain `title="…"` when simple ASCII, otherwise as RFC 8187 `title*=UTF-8''…`. Only one form is sent: receivers prefer `title*` when both are present, so pairing them would add bytes without changing behavior.
  */
 function titleParam(title: string): string {
-  if (PLAIN_TITLE.test(title)) return `title="${title}"`
-  const encoded = encodeURIComponent(title).replace(
-    RFC8187_EXTRA,
-    (ch) => `%${ch.charCodeAt(0).toString(16).toUpperCase()}`,
-  )
-  return `title*=UTF-8''${encoded}`
+  return PLAIN_TITLE.test(title) ? `title="${title}"` : `title*=${extValue(title)}`
 }
 
 function linkHeaderValue(link: FeedLink): string {

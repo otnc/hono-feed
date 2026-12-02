@@ -48,7 +48,7 @@ function rewriteValue(raw: string, attribute: string, base: string): string | un
  */
 export function absolutizeHtml(html: string, base: string): string {
   return html.replace(MARKUP, (markup) => {
-    if (!markup.startsWith('<') || /^<(?:!|script|style)/i.test(markup)) return markup
+    if (/^<(?:!|script|style)/i.test(markup)) return markup
     return markup.replace(
       URL_ATTRIBUTE,
       (match, space: string, name: string, eq: string, dq?: string, sq?: string, bare?: string) => {

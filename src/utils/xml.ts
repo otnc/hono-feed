@@ -38,8 +38,7 @@ const TEXT_ESCAPES: Record<string, string> = {
   '\r': '&#xD;',
 }
 
-/** Escape `& < >` (plus CR, so it survives §2.11 normalization) for text nodes, after dropping
- * characters invalid in XML. */
+/** Escape `& < >` (plus CR, so it survives §2.11 normalization) for text nodes, after dropping characters invalid in XML. */
 export function escapeText(s: string): string {
   return stripInvalidXmlChars(s).replace(/[&<>\r]/g, (ch) => TEXT_ESCAPES[ch])
 }

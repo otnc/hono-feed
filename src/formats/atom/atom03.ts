@@ -1,9 +1,9 @@
 import type { FeedInput, FeedItem, SerializeOptions } from '../../types'
 import { latestDate, rfc3339 } from '../../utils/date'
-import { firstEnclosure } from '../../utils/enclosure'
+import { toList } from '../../utils/list'
 import { absolutize } from '../../utils/url'
 import { el, type Node, tag, xmlDocument } from '../../utils/xml'
-import { atomEnclosureLink, atomPeople } from './author'
+import { atomEnclosureLink, atomPeople } from './elements'
 import { atomFeedIdentity, requireAtomId } from './identity'
 
 // Atom 0.3 (deprecated, pre-RFC). Namespace purl.org/atom/ns#; uses tagline / modified / issued / copyright and author <url>; content is escaped HTML.
@@ -45,7 +45,7 @@ function atomEntry03(item: FeedItem, base?: string): Node {
   ch.push(...atomPeople(item.author, undefined, 'url'))
 
   // Atom 0.3's link draft defines rel="enclosure" the same way 1.0 (RFC 4287 §4.2.7.2) does. Like 1.0, at most one is supported; keep only the first.
-  const enclosure = firstEnclosure(item.enclosure)
+  const enclosure = toList(item.enclosure).at(0)
   if (enclosure) ch.push(atomEnclosureLink(enclosure, base))
 
   return tag('entry', ch)

@@ -1,6 +1,6 @@
 import type { FeedItem, FeedOptions, SerializeOptions } from '../../types'
-import { firstAuthor } from '../../utils/author'
 import { rfc3339 } from '../../utils/date'
+import { toList } from '../../utils/list'
 import { absolutize, selfUrl } from '../../utils/url'
 import { cdata, el, type Node, raw, tag } from '../../utils/xml'
 
@@ -19,7 +19,7 @@ export function rdfItem(
   ch.push(tag('link', link))
   if (item.description) ch.push(tag('description', item.description))
   if (item.published) ch.push(tag('dc:date', rfc3339(item.published)))
-  const author = firstAuthor(item.author)
+  const author = toList(item.author).at(0)
   if (author?.name) ch.push(tag('dc:creator', author.name))
   if (item.content) ch.push(tag('content:encoded', raw(cdata(item.content))))
   if (item.categories) {

@@ -10,7 +10,7 @@ import type {
   PodcastSocialInteract,
 } from '../../types'
 import { rfc822 } from '../../utils/date'
-import { firstEnclosure } from '../../utils/enclosure'
+import { toList } from '../../utils/list'
 import { absolutize } from '../../utils/url'
 import { el, type Node, tag } from '../../utils/xml'
 
@@ -135,18 +135,19 @@ export function podcastNamespacesUsed(
   options: FeedOptions,
   items: FeedItem[],
 ): { itunes: boolean; podcast: boolean } {
-  let itunes = false
-  let podcastNs = false
-  if (options.podcast) {
-    if (hasItunesFeedFields(options.podcast)) itunes = true
-    if (hasPodcastNsFeedFields(options.podcast)) podcastNs = true
+  const feed = options.podcast
+  return {
+    itunes:
+      (feed !== undefined && hasItunesFeedFields(feed)) ||
+      items.some(
+        (item) =>
+          itunesDuration(item.podcast, toList(item.enclosure).at(0)) !== undefined ||
+          (item.podcast !== undefined && hasItunesItemFields(item.podcast)),
+      ),
+    podcast:
+      (feed !== undefined && hasPodcastNsFeedFields(feed)) ||
+      items.some((item) => item.podcast !== undefined && hasPodcastNsItemFields(item.podcast)),
   }
-  for (const item of items) {
-    if (itunesDuration(item.podcast, firstEnclosure(item.enclosure)) !== undefined) itunes = true
-    if (item.podcast && hasItunesItemFields(item.podcast)) itunes = true
-    if (item.podcast && hasPodcastNsItemFields(item.podcast)) podcastNs = true
-  }
-  return { itunes, podcast: podcastNs }
 }
 
 // itunes:duration prefers item.podcast.duration; falling back to the (first) enclosure's duration means a plain Enclosure.duration (#71) still reaches podcast directories without requiring a caller to also set item.podcast.

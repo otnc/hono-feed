@@ -1,11 +1,11 @@
 import type { FeedFormat, FeedInput, FeedLink } from './types'
-import { hasAuthor } from './utils/author'
 import { RESERVED_LINK_RELS } from './utils/links'
+import { toList } from './utils/list'
 import { hasIriScheme } from './utils/url'
 
 /**
  * Minimal validation after the format is decided. Invalid input throws `TypeError`.
-
+ *
  * `serveFeed` calls this with a request-derived `options.feedUrl` fallback already folded in (the RSS channel `<link>` and Atom feed `id` rules accept it in place of `link`/`id`). Callers validating input for the low-level serializers directly must set `options.feedUrl` themselves first if they're relying on that fallback — same as they already must for serialization.
  */
 export function validateInput(input: FeedInput, format: FeedFormat): void {
@@ -50,8 +50,8 @@ export function validateInput(input: FeedInput, format: FeedFormat): void {
       throw new TypeError('hono-feed: Atom feed requires "updated" when it has no items')
     }
     // RFC 4287 §4.1.1: the feed needs an author unless every entry carries one.
-    if (!hasAuthor(options.author)) {
-      const missing = items.findIndex((item) => !hasAuthor(item.author))
+    if (toList(options.author).length === 0) {
+      const missing = items.findIndex((item) => toList(item.author).length === 0)
       if (missing !== -1) {
         throw new TypeError(
           `hono-feed: Atom requires an "author" on the feed or on every item (item[${missing}] has none)`,

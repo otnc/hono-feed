@@ -1,12 +1,8 @@
 import type { MiddlewareHandler } from 'hono'
-import { bindServeFeed, type FeedInputSource } from '../serve'
+import { bindServeFeed, type ServeFeedFn } from '../serve'
 import type { ServeFeedOptions } from '../types'
 
-/** Type of `c.var.serveFeed`: a `serveFeed` with folded-in defaults. */
-export type ServeFeedFn = (
-  input: FeedInputSource,
-  options?: ServeFeedOptions,
-) => Response | Promise<Response>
+export type { ServeFeedFn }
 
 /** Helper Env type for `new Hono<FeedMiddlewareEnv>()`. */
 export interface FeedMiddlewareEnv {
@@ -15,7 +11,7 @@ export interface FeedMiddlewareEnv {
 
 /**
  * Expose a preconfigured `serveFeed` on `c.var.serveFeed`. Per-call options override defaults.
-
+ *
  * @example
  * ```ts
  * const app = new Hono<FeedMiddlewareEnv>()

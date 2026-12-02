@@ -1,6 +1,5 @@
 import type { FeedFormat, FeedInput, FeedItem, FeedOptions } from './types'
-import { firstAuthor } from './utils/author'
-import { enclosureList } from './utils/enclosure'
+import { toList } from './utils/list'
 
 /** Stable identifier of a lint rule, for `LintOptions.ignore`. */
 export type LintRuleId =
@@ -37,7 +36,7 @@ const PAGING_SUGGESTION_ITEM_COUNT = 100
 
 /**
  * Report recommended-but-missing fields — the "valid, but…" tier that `validateInput` doesn't cover. `validateInput` enforces hard spec requirements (missing → broken document); `lintInput` surfaces what feed validators warn about and directories/readers penalize.
-
+ *
  * Returns a list of human-readable warnings (empty = clean); it never throws and `serveFeed` never calls it, so it can't slow the serve path. Meant for tests/CI — `expect(lintInput(input, 'rss')).toEqual([])` — and for tightening a feed before shipping. Pass `{ ignore: [...] }` to silence individual rules by id.
  */
 export function lintInput(
@@ -141,7 +140,7 @@ function lintItem(item: FeedItem, i: number, format: FeedFormat, now: Date, warn
     )
   }
   // A name-only author still surfaces (Atom/JSON author, RSS dc:creator); a missing one doesn't.
-  if (!firstAuthor(item.author)) {
+  if (toList(item.author).length === 0) {
     warn('item-author', `item[${i}]: no "author" — readers can't attribute the item`)
   }
 
@@ -165,7 +164,7 @@ function lintItem(item: FeedItem, i: number, format: FeedFormat, now: Date, warn
     }
   }
 
-  for (const enclosure of enclosureList(item.enclosure)) {
+  for (const enclosure of toList(item.enclosure)) {
     if (!enclosure.type) {
       warn('enclosure', `item[${i}]: enclosure "${enclosure.url}" has no "type" (MIME type)`)
     }
