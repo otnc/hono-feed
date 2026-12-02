@@ -124,7 +124,7 @@
     "provenance": true
   },
   "peerDependencies": {
-    "hono": ">=4.0.0"
+    "hono": "^4 || ^5.0.0-0 || >=5"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",

@@ -15,7 +15,7 @@
 Serving a feed sounds simple, but the details bite: dates have to be in the exact format each spec wants, text has to be XML-escaped, conditional requests should return `304`, and readers ask for different formats through the `Accept` header. `hono-feed` takes care of all of that. You describe your feed once; it returns a correct HTTP `Response`.
 
 > [!NOTE]
-> Zero runtime dependencies, built on Web Standards alone — so it runs anywhere Hono does: Cloudflare Workers, Deno, Bun and Node. `hono` itself is a peer dependency (`>=4`).
+> Zero runtime dependencies, built on Web Standards alone — so it runs anywhere Hono does: Cloudflare Workers, Deno, Bun and Node. `hono` itself is a peer dependency: v4 and v5, including the v5 release candidates (`^4 || ^5.0.0-0 || >=5`). Hono v5 is ESM-only and needs Node.js 22.12 or later. The `require()` examples in this README still work there, because Node.js loads ESM through `require()` from that version on.
 
 ## Why hono-feed?
 
