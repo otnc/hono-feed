@@ -546,7 +546,7 @@ export interface ServeFeedOptions {
   /**
    * Emit an ETag and answer conditional requests with 304.
    * - `true` (default): a weak FNV-1a-64 hash of the body.
-   * - a function: return your own tag for the body (e.g. from a revision you already track). Used verbatim if it looks like an ETag (`"…"` / `W/"…"`), otherwise wrapped as `W/"…"`.
+   * - a function: return your own tag for the body (e.g. from a revision you already track). Used verbatim if it looks like an ETag (`"…"` / `W/"…"`), otherwise wrapped as `W/"…"`; a bare tag containing `"` or a control character throws `TypeError`.
    * - `false`: no ETag.
    */
   etag?: boolean | ((body: string) => string)
