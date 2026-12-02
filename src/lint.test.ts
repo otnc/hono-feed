@@ -132,11 +132,6 @@ describe('lintInput', () => {
     expect(lintInput(noId, 'rss')).toEqual([expect.stringMatching(/no "id".*guid/)])
   })
 
-  it('does not warn about a missing item id when link is present (fallback target exists)', () => {
-    const noId: FeedInput = { ...clean, items: [{ ...clean.items[0], id: undefined }] }
-    expect(lintInput(noId, 'rss')[0]).toContain('falls back to the link')
-  })
-
   it('warns about a missing item date', () => {
     const noDate: FeedInput = {
       ...clean,

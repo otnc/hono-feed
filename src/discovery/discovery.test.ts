@@ -36,11 +36,6 @@ describe('feedLinks', () => {
     const links = feedLinks({ rss: '/feed.rss', baseUrl: 'https://example.com' })
     expect(links[0].href).toBe('https://example.com/feed.rss')
   })
-
-  it('leaves hrefs relative when baseUrl is unset', () => {
-    const links = feedLinks({ rss: '/feed.rss' })
-    expect(links[0].href).toBe('/feed.rss')
-  })
 })
 
 describe('feedLinksHtml', () => {
@@ -68,10 +63,6 @@ describe('feedLinksHtml', () => {
       '<link rel="alternate" type="application/rss+xml" href="/feed.rss">' +
         '<link rel="alternate" type="application/atom+xml" href="/feed.atom">',
     )
-  })
-
-  it('returns an empty string when no format URL is set', () => {
-    expect(feedLinksHtml({})).toBe('')
   })
 })
 

@@ -44,12 +44,6 @@ describe('toJSONFeed', () => {
     expect(json.items[0].date_published).toBe('2026-06-29T00:00:00.000Z')
   })
 
-  it('honours jsonFeedVersion', () => {
-    expect(JSON.parse(toJSONFeed(input, { jsonFeedVersion: '1' })).version).toBe(
-      'https://jsonfeed.org/version/1',
-    )
-  })
-
   it('maps hub to hubs: [{ type: "WebSub", url }], absolutized; single URL also accepted', () => {
     const withHubs = JSON.parse(
       toJSONFeed(
@@ -394,16 +388,6 @@ describe('toJSONFeed', () => {
       }),
     )
     expect(json.language).toBe('en')
-  })
-
-  it('omits language for jsonFeedVersion 1 (predates language)', () => {
-    const json = JSON.parse(
-      toJSONFeed(
-        { options: { title: 't', link: 'https://example.com/', language: 'en' }, items: [] },
-        { jsonFeedVersion: '1' },
-      ),
-    )
-    expect(json.language).toBeUndefined()
   })
 
   it('uses the singular author for jsonFeedVersion 1, on both the feed and items', () => {

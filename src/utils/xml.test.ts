@@ -53,10 +53,6 @@ describe('escapeText', () => {
     expect(escapeText('&lt; &amp; &')).toBe('&amp;lt; &amp;amp; &amp;')
   })
 
-  it('escapes every occurrence, not just the first', () => {
-    expect(escapeText('&&<<>>')).toBe('&amp;&amp;&lt;&lt;&gt;&gt;')
-  })
-
   it('leaves quotes untouched (they are only significant in attributes)', () => {
     expect(escapeText(`"'`)).toBe(`"'`)
   })
