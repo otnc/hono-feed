@@ -36,7 +36,8 @@ export function toRSS10(input: FeedInput, opts: SerializeOptions): string {
     ]
     nodes.push(el('image', { 'rdf:about': imageUrl }, img))
   }
-  nodes.push(...itemNodes)
+  // One node per item, so not push(...itemNodes): a large feed exceeds the engine's argument limit.
+  for (const node of itemNodes) nodes.push(node)
 
   const hasContent = items.some((item) => item.content)
   const root = el(
