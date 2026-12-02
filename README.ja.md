@@ -15,7 +15,7 @@
 フィードの配信は簡単そうに見えて、細部でつまずきます。日付は仕様ごとに決まった形式で書く必要があり、テキストは XML エスケープが必要で、条件付きリクエストには `304` を返すべきで、リーダーは `Accept` ヘッダーでそれぞれ別のフォーマットを求めてきます。`hono-feed` はこれらをまとめて引き受けます。フィードを一度記述すれば、正しい HTTP `Response` が返ります。
 
 > [!NOTE]
-> 実行時の依存はゼロで、Web 標準だけで作られています。そのため Hono が動く場所ならどこでも動きます。Cloudflare Workers、Deno、Bun、Node が対象です。`hono` 自体は peer dependency (`>=4`)です。
+> 実行時の依存はゼロで、Web 標準だけで作られています。そのため Hono が動く場所ならどこでも動きます。Cloudflare Workers、Deno、Bun、Node が対象です。`hono` 自体は peer dependency で、v4 と v5 (v5 のリリース候補を含む)に対応しています (`^4 || >=5.0.0-0`)。Hono v5 は ESM 専用で、Node.js 22.12 以上が必要です。この README の `require()` の例は v5 でも動きます。Node.js はこのバージョンから `require()` で ESM を読み込めるためです。
 
 ## なぜ hono-feed か
 

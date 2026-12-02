@@ -34,7 +34,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The oldest version the `hono >=4.0.0` peer range allows, and the upcoming major.
+        # The oldest version the `hono` peer range allows, and the v5 release candidate (`next`).
         hono: ['4.0.0', next]
     steps:
       - uses: actions/checkout@v7

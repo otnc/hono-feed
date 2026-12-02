@@ -16,7 +16,7 @@
 Serving a feed sounds simple, but the details bite: dates have to be in the exact format each spec wants, text has to be XML-escaped, conditional requests should return `304`, and readers ask for different formats through the `Accept` header. `hono-feed` takes care of all of that. You describe your feed once; it returns a correct HTTP `Response`.
 
 > [!NOTE]
-> Zero runtime dependencies, built on Web Standards alone — so it runs anywhere Hono does: Cloudflare Workers, Deno, Bun and Node. `hono` itself is a peer dependency (`>=4`).
+> Zero runtime dependencies, built on Web Standards alone — so it runs anywhere Hono does: Cloudflare Workers, Deno, Bun and Node. `hono` itself is a peer dependency: v4 and v5, including the v5 release candidates (`^4 || >=5.0.0-0`). Hono v5 is ESM-only and needs Node.js 22.12 or later. The `require()` examples in this README still work there, because Node.js loads ESM through `require()` from that version on.
 :::
 :::kiritan{locale=ja}
 > [Hono](https://hono.dev) のための RSS、Atom、JSON Feed。正しいものを、手間なく。
@@ -24,7 +24,7 @@ Serving a feed sounds simple, but the details bite: dates have to be in the exac
 フィードの配信は簡単そうに見えて、細部でつまずきます。日付は仕様ごとに決まった形式で書く必要があり、テキストは XML エスケープが必要で、条件付きリクエストには `304` を返すべきで、リーダーは `Accept` ヘッダーでそれぞれ別のフォーマットを求めてきます。`hono-feed` はこれらをまとめて引き受けます。フィードを一度記述すれば、正しい HTTP `Response` が返ります。
 
 > [!NOTE]
-> 実行時の依存はゼロで、Web 標準だけで作られています。そのため Hono が動く場所ならどこでも動きます。Cloudflare Workers、Deno、Bun、Node が対象です。`hono` 自体は peer dependency (`>=4`)です。
+> 実行時の依存はゼロで、Web 標準だけで作られています。そのため Hono が動く場所ならどこでも動きます。Cloudflare Workers、Deno、Bun、Node が対象です。`hono` 自体は peer dependency で、v4 と v5 (v5 のリリース候補を含む)に対応しています (`^4 || >=5.0.0-0`)。Hono v5 は ESM 専用で、Node.js 22.12 以上が必要です。この README の `require()` の例は v5 でも動きます。Node.js はこのバージョンから `require()` で ESM を読み込めるためです。
 :::
 
 :::kiritan{locale=en}
