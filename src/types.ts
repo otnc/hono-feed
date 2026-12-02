@@ -164,7 +164,7 @@ export interface PodcastEpisode {
  * An additional link beyond the ones hono-feed emits from dedicated fields — a related page, the original source, a license, or an alternate language (Atom 1.0 and RSS 2.0 only).
  */
 export interface FeedLink {
-  /** Relation, e.g. `'related'`, `'via'`, `'license'` (RFC 4946), `'alternate'`. Relations that have their own field (`self`, `hub`, `enclosure`, `replies`, and the paging ones) are rejected. */
+  /** Relation, e.g. `'related'`, `'via'`, `'license'` (RFC 4946), `'alternate'`. Relations that have their own field (`self`, `hub`, `enclosure`, `replies`, and the paging ones) are rejected, and so is an Atom `'alternate'` link with the same `type` and `hreflang` as another alternate link, including the one built from `link`. */
   rel: string
   href: string
   /** MIME type of the target. */
