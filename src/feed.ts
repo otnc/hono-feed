@@ -22,7 +22,8 @@ export class Feed {
   }
 
   addItems(items: FeedItem[]): this {
-    this.#items.push(...items)
+    // Not push(...items): spreading a very large array exceeds the engine's argument limit.
+    for (const item of items) this.#items.push(item)
     return this
   }
 
