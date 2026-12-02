@@ -142,7 +142,7 @@ function resolveEntry(e: AcceptEntry): FeedFormat | 'all' | null {
 
 /**
  * Per-format effective q, per RFC 9110 §12.5.1: the most specific matching media range decides the q regardless of its value, so an exact match outranks a wildcard even at q=0. A format with no matching entry is left out of the map ("no opinion"), unlike a q=0 match (rejection).
-
+ *
  * Ties on specificity keep the entry `parseAccept` sorted first (the higher q), which only matters when a client lists synonyms such as `application/xml` and `application/rss+xml`.
  */
 function effectiveQs(entries: AcceptEntry[]): Map<FeedFormat, number> {

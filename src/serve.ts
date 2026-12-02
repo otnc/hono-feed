@@ -22,7 +22,7 @@ import type {
 } from './types'
 import { latestDate } from './utils/date'
 import { normalizeEtag } from './utils/etag'
-import { hubList } from './utils/hub'
+import { toList } from './utils/list'
 import { FEED_MIME_TYPES } from './utils/mime'
 import {
   cacheControlValue,
@@ -60,15 +60,16 @@ export type FeedInputSource =
 
 /**
  * Turn a neutral feed (a `Feed` instance or `{ options, items }`) into a correct `Response`, handling content negotiation, conditional requests and caching.
-
+ *
  * Stays synchronous (returning a plain `Response`) unless `etagFrom` or a lazy `input` function is used, in which case it may return a `Promise<Response>` instead — see the overloads below.
-
+ *
  * Throws `TypeError` when the input fails validation.
-
+ *
  * @example
  * ```ts
  * app.get('/feed', (c) =>
- *   serveFeed(c, { options: { title: 'Blog', link: 'https://example.com' }, items }), )
+ *   serveFeed(c, { options: { title: 'Blog', link: 'https://example.com' }, items }),
+ * )
  * ```
  */
 export function serveFeed(
@@ -100,11 +101,14 @@ export function serveFeed(
     : serveWithEtagFrom(c, tag, input, options, negotiation)
 }
 
+/** Type of `c.var.serveFeed`: a `serveFeed` bound to one request, with defaults folded in. */
+export type ServeFeedFn = (
+  input: FeedInputSource,
+  options?: ServeFeedOptions,
+) => Response | Promise<Response>
+
 /** Bind a `serveFeed` call to `c`, folding in defaults that per-call options can override. */
-export function bindServeFeed(
-  c: Context,
-  defaults: ServeFeedOptions,
-): (input: FeedInputSource, options?: ServeFeedOptions) => Response | Promise<Response> {
+export function bindServeFeed(c: Context, defaults: ServeFeedOptions): ServeFeedFn {
   return (input, options) => serveFeed(c, input, { ...defaults, ...options })
 }
 
@@ -242,7 +246,7 @@ function webSubLinkHeader(
   feedUrl: string,
   base: string,
 ): string | undefined {
-  const hubs = hubList(hub)
+  const hubs = toList(hub)
   if (hubs.length === 0) return undefined
   const links = hubs.map((h) => `<${absolutize(h, base)}>; rel="hub"`)
   return [...links, `<${feedUrl}>; rel="self"`].join(', ')

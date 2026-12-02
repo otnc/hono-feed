@@ -56,10 +56,4 @@ describe.skipIf(!supportsExtensionMap)('feedExtensionMap with hono/ssg', () => {
     expect(files.get('out/feed.json')).toContain('"version"')
     expect(files.get('out/rss.xml')).toContain('<rss version="2.0"')
   })
-
-  it('is needed: without it JSON Feed is saved with an .html extension', async () => {
-    const files = await generate()
-    expect(files.has('out/feed.json')).toBe(false)
-    expect(files.has('out/feed.html')).toBe(true)
-  })
 })

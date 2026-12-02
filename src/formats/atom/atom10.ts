@@ -1,13 +1,12 @@
 import type { FeedInput, FeedItem, FeedOptions, SerializeOptions } from '../../types'
 import { latestDate, rfc3339 } from '../../utils/date'
-import { firstEnclosure } from '../../utils/enclosure'
-import { hubList } from '../../utils/hub'
 import { extraLinkNodes } from '../../utils/links'
+import { toList } from '../../utils/list'
 import { pagingMarker, pagingRels } from '../../utils/paging'
 import { absolutize } from '../../utils/url'
 import { el, type Node, specToNode, tag, xmlDocument } from '../../utils/xml'
 import { hasMedia, MEDIA_NS, mediaItemNodes } from '../media'
-import { atomCategories, atomEnclosureLink, atomPeople } from './author'
+import { atomCategories, atomEnclosureLink, atomPeople } from './elements'
 import { atomFeedIdentity, requireAtomId } from './identity'
 
 // Atom 1.0 (RFC 4287).
@@ -24,7 +23,7 @@ export function toAtom10(input: FeedInput, opts: SerializeOptions): string {
   feed.push(tag('updated', rfc3339(options.updated ?? latestDate(items) ?? new Date())))
   if (link) feed.push(el('link', { rel: 'alternate', href: link }))
   if (self) feed.push(el('link', { rel: 'self', type: 'application/atom+xml', href: self }))
-  for (const hub of hubList(options.hub)) {
+  for (const hub of toList(options.hub)) {
     feed.push(el('link', { rel: 'hub', href: absolutize(hub, base) }))
   }
   if (options.paging) {
@@ -88,7 +87,7 @@ function atomEntry10(item: FeedItem, options: FeedOptions, base?: string): Node 
   ch.push(...atomCategories(item.categories))
 
   // RFC 4287 §4.2.7.2: rel="enclosure" identifies a related, potentially large resource. Atom, like RSS, supports at most one; keep only the first.
-  const enclosure = firstEnclosure(item.enclosure)
+  const enclosure = toList(item.enclosure).at(0)
   if (enclosure) ch.push(atomEnclosureLink(enclosure, base))
 
   ch.push(...mediaItemNodes(item, options, base))

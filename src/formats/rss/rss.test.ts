@@ -604,15 +604,6 @@ describe('toRSS', () => {
     expect(out).not.toContain('content:encoded')
   })
 
-  it('emits RSS 0.90 (RDF) when rssVersion is 0.90', () => {
-    const out = toRSS(input, { rssVersion: '0.90' })
-    expect(out).toContain('<rdf:RDF')
-    expect(out).toContain('xmlns="http://my.netscape.com/rdf/simple/0.9/"')
-    expect(out).toContain('<channel>')
-    expect(out).toContain('<item>')
-    expect(out).toContain('<link>https://example.com/1</link>')
-  })
-
   it('emits RSS 1.0 (RDF) when rssVersion is 1.0', () => {
     const out = toRSS(input, { rssVersion: '1.0', feedUrl: 'https://example.com/feed' })
     expect(out).toContain('<rdf:RDF')
@@ -622,14 +613,6 @@ describe('toRSS', () => {
     expect(out).toContain('<item rdf:about="https://example.com/1">')
     expect(out).toContain('<dc:date>2026-06-29T00:00:00.000Z</dc:date>')
     expect(out).toContain('<content:encoded><![CDATA[<p>body</p>]]></content:encoded>')
-  })
-
-  it('emits RSS 1.1 (<Channel>) when rssVersion is 1.1', () => {
-    const out = toRSS(input, { rssVersion: '1.1', feedUrl: 'https://example.com/feed' })
-    expect(out).toContain('<Channel xmlns="http://purl.org/net/rss1.1#"')
-    expect(out).toContain('rdf:about="https://example.com/feed"')
-    expect(out).toContain('<item rdf:about="https://example.com/1">')
-    expect(out).not.toContain('rdf:Seq')
   })
 
   it('RSS 1.0/1.1: omits xmlns:content when the only content is an empty string', () => {

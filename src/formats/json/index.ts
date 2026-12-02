@@ -1,9 +1,7 @@
 import type { Author, FeedInput, FeedItem, SerializeOptions } from '../../types'
-import { authorList } from '../../utils/author'
 import { rfc3339 } from '../../utils/date'
 import { warnDeprecated } from '../../utils/deprecation'
-import { enclosureList } from '../../utils/enclosure'
-import { hubList } from '../../utils/hub'
+import { toList } from '../../utils/list'
 import { absolutize, selfUrl } from '../../utils/url'
 import { withAbsoluteContent } from '../content'
 
@@ -40,12 +38,12 @@ export function toJSONFeed(rawInput: FeedInput, opts: SerializeOptions = {}): st
   if (options.favicon) feed.favicon = absolutize(options.favicon, base)
   // JSON Feed only has next_url; there's no equivalent for prev/first/last.
   if (options.paging?.next) feed.next_url = absolutize(options.paging.next, base)
-  const feedAuthors = authorList(options.author)
+  const feedAuthors = toList(options.author)
   if (feedAuthors.length) {
     if (v1) feed.author = jsonAuthor(feedAuthors[0], base)
     else feed.authors = feedAuthors.map((a) => jsonAuthor(a, base))
   }
-  const hubs = hubList(options.hub)
+  const hubs = toList(options.hub)
   if (hubs.length) {
     feed.hubs = hubs.map((url) => ({ type: 'WebSub', url: absolutize(url, base) }))
   }
@@ -77,7 +75,7 @@ function jsonItem(item: FeedItem, v1: boolean, base?: string): Record<string, un
   // Readers must discard items without an id, so refusing here beats emitting one.
   const id = item.id ?? item.link
   if (!id) throw new TypeError('hono-feed: JSON Feed item requires "id" (or "link")')
-  const o: Record<string, unknown> = { id: String(id) }
+  const o: Record<string, unknown> = { id }
 
   const url = absolutize(item.link, base)
   if (url) o.url = url
@@ -90,7 +88,7 @@ function jsonItem(item: FeedItem, v1: boolean, base?: string): Record<string, un
   if (item.published) o.date_published = rfc3339(item.published)
   if (item.updated) o.date_modified = rfc3339(item.updated)
 
-  const authors = authorList(item.author)
+  const authors = toList(item.author)
   if (authors.length) {
     if (v1) o.author = jsonAuthor(authors[0], base)
     else o.authors = authors.map((author) => jsonAuthor(author, base))
@@ -101,7 +99,7 @@ function jsonItem(item: FeedItem, v1: boolean, base?: string): Record<string, un
   // Per-item language is 1.1-only, gated the same way the feed-level language already is.
   if (item.language && !v1) o.language = item.language
 
-  const attachments = enclosureList(item.enclosure).map((enclosure) => {
+  const attachments = toList(item.enclosure).map((enclosure) => {
     const attachment: Record<string, unknown> = {
       url: absolutize(enclosure.url, base),
       mime_type: enclosure.type,

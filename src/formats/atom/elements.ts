@@ -1,12 +1,12 @@
 import type { Author, Category, Enclosure } from '../../types'
-import { authorList } from '../../utils/author'
+import { toList } from '../../utils/list'
 import { absolutize } from '../../utils/url'
 import { el, type Node, tag } from '../../utils/xml'
 
 /**
  * Atom 0.3 and 1.0 share the same person-construct shape for both `<author>` (RFC 4287 §4.2.1) and `<contributor>` (§4.2.3); only the URL element's name (and the element itself) differs.
  */
-export function atomAuthorEl(
+function atomAuthorEl(
   a: Author,
   urlTag: 'uri' | 'url',
   elementName: 'author' | 'contributor' = 'author',
@@ -24,7 +24,7 @@ export function atomPeople(
   urlTag: 'uri' | 'url',
 ): Node[] {
   return [
-    ...authorList(authors).map((a) => atomAuthorEl(a, urlTag)),
+    ...toList(authors).map((a) => atomAuthorEl(a, urlTag)),
     ...(contributors ?? []).map((c) => atomAuthorEl(c, urlTag, 'contributor')),
   ]
 }
@@ -42,6 +42,6 @@ export function atomEnclosureLink(enclosure: Enclosure, base: string | undefined
     rel: 'enclosure',
     href: absolutize(enclosure.url, base),
     type: enclosure.type,
-    length: enclosure.length !== undefined ? String(enclosure.length) : undefined,
+    length: enclosure.length,
   })
 }

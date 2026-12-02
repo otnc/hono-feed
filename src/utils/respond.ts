@@ -2,6 +2,7 @@ import type { Context } from 'hono'
 import type { CacheControlDirectives, ContentDispositionOptions } from '../types'
 import { serializeCacheControl } from './cache-control'
 import { resolveEtag } from './etag'
+import { extValue } from './rfc8187'
 
 const ENCODER = new TextEncoder()
 
@@ -31,13 +32,7 @@ export function contentDispositionValue(value: string | ContentDispositionOption
   const type = value.type ?? 'inline'
   const fallback = value.filename.replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '\\$&')
   const parts = [type, `filename="${fallback}"`]
-  if (/[^\x20-\x7e]/.test(value.filename)) {
-    const encoded = encodeURIComponent(value.filename).replace(
-      /['()*]/g,
-      (ch) => `%${ch.charCodeAt(0).toString(16).toUpperCase()}`,
-    )
-    parts.push(`filename*=UTF-8''${encoded}`)
-  }
+  if (/[^\x20-\x7e]/.test(value.filename)) parts.push(`filename*=${extValue(value.filename)}`)
   return parts.join('; ')
 }
 
@@ -130,15 +125,13 @@ export function respond(c: Context, body: string, options: RespondOptions): Resp
   if (options.link) headers.Link = options.link
   Object.assign(headers, options.extraHeaders)
 
-  let etagValue: string | undefined
-  if (options.etagValue !== undefined) {
-    // etagFrom already gave us the canonical tag; don't also hash the body.
-    etagValue = options.etagValue
-    headers.ETag = etagValue
-  } else if (options.etag) {
-    etagValue = resolveEtag(body, typeof options.etag === 'function' ? options.etag : undefined)
-    headers.ETag = etagValue
-  }
+  // etagFrom already gave us the canonical tag; don't also hash the body.
+  const etagValue =
+    options.etagValue ??
+    (options.etag
+      ? resolveEtag(body, typeof options.etag === 'function' ? options.etag : undefined)
+      : undefined)
+  if (etagValue !== undefined) headers.ETag = etagValue
 
   if (options.updated) headers['Last-Modified'] = options.updated.toUTCString()
 

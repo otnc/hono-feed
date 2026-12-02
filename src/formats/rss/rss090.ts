@@ -9,7 +9,7 @@ export function toRSS090(input: FeedInput, opts: SerializeOptions): string {
   // Channel <link> is mandatory; fall back to the self URL.
   const home = absolutize(options.link, base) ?? selfUrl(opts, options)
   if (!home) throw new TypeError('hono-feed: RSS 0.90 requires "link" (or "feedUrl")')
-  const imageUrl = options.image ? absolutize(options.image, base) : undefined
+  const imageUrl = absolutize(options.image, base)
 
   const channel: Node[] = [tag('title', options.title)]
   channel.push(tag('link', home))

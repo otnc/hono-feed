@@ -1,9 +1,7 @@
 import type { FeedInput, FeedItem, FeedOptions, SerializeOptions } from '../../types'
-import { firstAuthor } from '../../utils/author'
 import { rfc822 } from '../../utils/date'
-import { firstEnclosure } from '../../utils/enclosure'
-import { hubList } from '../../utils/hub'
 import { extraLinkNodes } from '../../utils/links'
+import { toList } from '../../utils/list'
 import { pagingMarker, pagingRels } from '../../utils/paging'
 import { absolutize, isUrl, selfUrl } from '../../utils/url'
 import { cdata, el, type Node, raw, specToNode, tag, xmlDocument } from '../../utils/xml'
@@ -81,7 +79,7 @@ function channelNodes(
   if (options.published) channel.push(tag('pubDate', rfc822(options.published)))
   if (options.updated) channel.push(tag('lastBuildDate', rfc822(options.updated)))
   // managingEditor/webMaster/docs/skipHours/skipDays are all part of the format since Netscape 0.91; ungated here like language/copyright above.
-  const feedAuthor = firstAuthor(options.author)
+  const feedAuthor = toList(options.author).at(0)
   if (feedAuthor?.email) {
     channel.push(tag('managingEditor', emailLine(feedAuthor.email, feedAuthor.name)))
   }
@@ -118,7 +116,7 @@ function channelNodes(
     if (self) {
       channel.push(el('atom:link', { href: self, rel: 'self', type: 'application/rss+xml' }))
     }
-    for (const hub of hubList(options.hub)) {
+    for (const hub of toList(options.hub)) {
       channel.push(el('atom:link', { href: absolutize(hub, base), rel: 'hub' }))
     }
     if (options.paging) {
@@ -132,17 +130,20 @@ function channelNodes(
   }
 
   if (options.image) {
-    const img: Node[] = [tag('url', absolutize(options.image, base))]
-    img.push(tag('title', options.title))
     // <image> requires url/title/link all three.
-    img.push(tag('link', link))
+    const img = [
+      tag('url', absolutize(options.image, base)),
+      tag('title', options.title),
+      tag('link', link),
+    ]
     channel.push(tag('image', img))
   }
 
   // Podcast metadata (iTunes / Podcasting 2.0) is RSS 2.0-only, like the rest of caps.rss20.
-  if (caps.rss20) channel.push(...podcastChannelNodes(options.podcast, base))
-
-  if (caps.rss20) channel.push(...extraLinkNodes(options.links, 'atom:link', base))
+  if (caps.rss20) {
+    channel.push(...podcastChannelNodes(options.podcast, base))
+    channel.push(...extraLinkNodes(options.links, 'atom:link', base))
+  }
 
   // Escape hatch: appended unconditionally (no caps gating) — the caller opted in explicitly.
   if (options.customXml) channel.push(...options.customXml.map(specToNode))
@@ -160,7 +161,7 @@ function rootNamespaces(
   const hasDcCreator =
     caps.rss20 &&
     items.some((item) => {
-      const author = firstAuthor(item.author)
+      const author = toList(item.author).at(0)
       return !author?.email && !!author?.name
     })
   const podcastNs = caps.rss20
@@ -217,7 +218,7 @@ function rssItem(item: FeedItem, options: FeedOptions, caps: Caps, base?: string
 
   // RSS <author> requires an email; when it's absent, fall back to Dublin Core <dc:creator> so a name-only author still appears (matching the RDF serializers and Atom/JSON output).
   if (caps.rss20) {
-    const author = firstAuthor(item.author)
+    const author = toList(item.author).at(0)
     if (author?.email) {
       ch.push(tag('author', emailLine(author.email, author.name)))
     } else if (author?.name) {
@@ -232,21 +233,22 @@ function rssItem(item: FeedItem, options: FeedOptions, caps: Caps, base?: string
   }
 
   // RSS supports at most one <enclosure> per item (Best Practices Profile); keep only the first.
-  const enclosure = caps.itemRich092 ? firstEnclosure(item.enclosure) : undefined
+  const enclosure = caps.itemRich092 ? toList(item.enclosure).at(0) : undefined
   if (enclosure) {
     ch.push(
       el('enclosure', {
         url: absolutize(enclosure.url, base),
         type: enclosure.type,
-        length: String(enclosure.length ?? 0),
+        length: enclosure.length ?? 0,
       }),
     )
   }
 
-  if (caps.rss20) ch.push(...podcastItemNodes(item.podcast, enclosure, base))
-  if (caps.rss20) ch.push(...mediaItemNodes(item, options, base))
-
-  if (caps.rss20) ch.push(...extraLinkNodes(item.links, 'atom:link', base))
+  if (caps.rss20) {
+    ch.push(...podcastItemNodes(item.podcast, enclosure, base))
+    ch.push(...mediaItemNodes(item, options, base))
+    ch.push(...extraLinkNodes(item.links, 'atom:link', base))
+  }
 
   if (item.customXml) ch.push(...item.customXml.map(specToNode))
 
