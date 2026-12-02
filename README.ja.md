@@ -319,7 +319,7 @@ app.get('/feed', (c) =>
 知っておくとよい点がいくつかあります。
 
 - この段階で確認できるのは `If-None-Match` だけです。`If-Modified-Since` に使う `updated` の日付がまだ存在しないためです。RFC 9110 §13.1.3 では、`If-None-Match` を含むリクエストは `If-Modified-Since` を無視するので、よくある再検証のケースはこれで網羅できます。`If-Modified-Since` だけを持つリクエストでは、通常どおり `input` を解決します。
-- 一致しなかった場合は、`etagFrom` の値が応答の `ETag` になります (`etag` オプションは無視されます)。値をそのまま使うか `W/"…"` で包むかは、独自の `etag` 関数と同じ規則です。
+- 一致しなかった場合は、`etagFrom` の値が応答の `ETag` になります (`etag` オプションは無視されます)。値をそのまま使うか `W/"…"` で包むかは、独自の `etag` 関数と同じ規則です。包む前の値に `"` や制御文字が含まれていると例外を投げます。包んだタグの形が崩れて、一致しなくなるためです。
 - `strictAccept` による `406` と、不正な `?version=` による `400` は、`etagFrom` や `input` に触れる前に判定されます。
 
 ## ミドルウェアでオプションを共有する
@@ -796,7 +796,7 @@ feed.addItem({
 })
 ```
 
-エントリーは `{ rel, href, type?, hreflang?, title?, length? }` の形で、`href` は `baseUrl` を基準に絶対 URL になります。`rel` と `href` は必須です。すでに専用のフィールドがある関係 (`self`、`hub`、`enclosure`、`replies`、ページングのもの)を指定すると例外を投げるので、同じリンクが二重に出力されることはありません。
+エントリーは `{ rel, href, type?, hreflang?, title?, length? }` の形で、`href` は `baseUrl` を基準に絶対 URL になります。`rel` と `href` は必須です。すでに専用のフィールドがある関係 (`self`、`hub`、`enclosure`、`replies`、ページングのもの)を指定すると例外を投げるので、同じリンクが二重に出力されることはありません。Atom では、`rel: 'alternate'` のリンクは、ほかの alternate リンクと `type` か `hreflang` が異なっている必要があります。`link` から作る alternate リンク (どちらも持たない)も比較の対象です ([RFC 4287 §4.1.1](https://www.rfc-editor.org/rfc/rfc4287#section-4.1.1))。
 
 ## カスタムフィールドで拡張する
 

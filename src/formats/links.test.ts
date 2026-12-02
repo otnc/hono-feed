@@ -83,4 +83,70 @@ describe('generic links', () => {
       ).toThrow(/has its own field/)
     }
   })
+
+  it('rejects an Atom alternate link that repeats the type and hreflang of another (RFC 4287 §4.1.1)', () => {
+    const feedLinks = (links: NonNullable<FeedInput['options']['links']>): FeedInput => ({
+      ...input,
+      options: { ...input.options, links },
+    })
+    const itemLinks = (links: NonNullable<FeedInput['items'][number]['links']>): FeedInput => ({
+      ...input,
+      items: [{ ...input.items[0], links }],
+    })
+    // Without type or hreflang it collides with the alternate link built from "link".
+    expect(() => validateInput(feedLinks([{ rel: 'alternate', href: '/b' }]), 'atom')).toThrow(
+      /feed\.links\[0\].*alternate/,
+    )
+    expect(() => validateInput(itemLinks([{ rel: 'Alternate', href: '/b' }]), 'atom')).toThrow(
+      /item\[0\]\.links\[0\].*alternate/,
+    )
+    expect(() =>
+      validateInput(
+        itemLinks([
+          { rel: 'alternate', href: '/fr/1', hreflang: 'fr' },
+          { rel: 'alternate', href: '/fr/1b', hreflang: 'FR' },
+        ]),
+        'atom',
+      ),
+    ).toThrow(/item\[0\]\.links\[1\]/)
+  })
+
+  it('accepts alternate links that differ in type or hreflang, or that stand in for a missing "link"', () => {
+    expect(() =>
+      validateInput(
+        {
+          ...input,
+          options: {
+            ...input.options,
+            id: 'urn:x',
+            link: undefined,
+            links: [{ rel: 'alternate', href: '/b' }],
+          },
+        },
+        'atom',
+      ),
+    ).not.toThrow()
+    expect(() =>
+      validateInput(
+        {
+          ...input,
+          options: {
+            ...input.options,
+            links: [
+              { rel: 'alternate', href: '/b.pdf', type: 'application/pdf' },
+              { rel: 'alternate', href: '/fr', hreflang: 'fr' },
+            ],
+          },
+        },
+        'atom',
+      ),
+    ).not.toThrow()
+    // RSS has no such rule for atom:link.
+    expect(() =>
+      validateInput(
+        { ...input, options: { ...input.options, links: [{ rel: 'alternate', href: '/b' }] } },
+        'rss',
+      ),
+    ).not.toThrow()
+  })
 })

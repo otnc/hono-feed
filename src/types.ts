@@ -164,7 +164,7 @@ export interface PodcastEpisode {
  * An additional link beyond the ones hono-feed emits from dedicated fields — a related page, the original source, a license, or an alternate language (Atom 1.0 and RSS 2.0 only).
  */
 export interface FeedLink {
-  /** Relation, e.g. `'related'`, `'via'`, `'license'` (RFC 4946), `'alternate'`. Relations that have their own field (`self`, `hub`, `enclosure`, `replies`, and the paging ones) are rejected. */
+  /** Relation, e.g. `'related'`, `'via'`, `'license'` (RFC 4946), `'alternate'`. Relations that have their own field (`self`, `hub`, `enclosure`, `replies`, and the paging ones) are rejected, and so is an Atom `'alternate'` link with the same `type` and `hreflang` as another alternate link, including the one built from `link`. */
   rel: string
   href: string
   /** MIME type of the target. */
@@ -546,7 +546,7 @@ export interface ServeFeedOptions {
   /**
    * Emit an ETag and answer conditional requests with 304.
    * - `true` (default): a weak FNV-1a-64 hash of the body.
-   * - a function: return your own tag for the body (e.g. from a revision you already track). Used verbatim if it looks like an ETag (`"…"` / `W/"…"`), otherwise wrapped as `W/"…"`.
+   * - a function: return your own tag for the body (e.g. from a revision you already track). Used verbatim if it looks like an ETag (`"…"` / `W/"…"`), otherwise wrapped as `W/"…"`; a bare tag containing `"` or a control character throws `TypeError`.
    * - `false`: no ETag.
    */
   etag?: boolean | ((body: string) => string)

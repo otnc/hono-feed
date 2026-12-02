@@ -23,6 +23,15 @@ describe('resolveEtag', () => {
     expect(resolveEtag('body', () => 'W/"rev-42"')).toBe('W/"rev-42"')
   })
 
+  it('rejects a custom tag containing a double quote, which If-None-Match could never match', () => {
+    expect(() => resolveEtag('body', () => '{"v":1}')).toThrow(TypeError)
+    expect(() => resolveEtag('body', () => '"rev-42')).toThrow(TypeError)
+  })
+
+  it('rejects a custom tag containing a control character', () => {
+    expect(() => resolveEtag('body', () => 'rev	42')).toThrow(TypeError)
+  })
+
   it('passes the body through to the custom function', () => {
     expect(resolveEtag('the-body', (body) => body.toUpperCase())).toBe('W/"THE-BODY"')
   })

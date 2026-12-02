@@ -59,6 +59,7 @@ export function validateInput(input: FeedInput, format: FeedFormat): void {
         )
       }
     }
+    assertDistinctAlternates(options.links, 'feed.links', options.link !== undefined)
   }
 
   // Channel <link> is mandatory in every RSS version (the serializers fall back to feedUrl).
@@ -96,6 +97,7 @@ export function validateInput(input: FeedInput, format: FeedFormat): void {
       if (!item.link && !item.content) {
         throw new TypeError(`hono-feed: Atom item[${i}] requires "link" (or "content")`)
       }
+      assertDistinctAlternates(item.links, `item[${i}].links`, item.link !== undefined)
     }
 
     if (format === 'json') {
@@ -122,5 +124,24 @@ function assertValidLinks(links: FeedLink[] | undefined, label: string): void {
         `hono-feed: ${label}[${j}] rel "${link.rel}" has its own field and can't be set through "links"`,
       )
     }
+  })
+}
+
+// RFC 4287 §4.1.1/§4.1.2: at most one rel="alternate" link per type and hreflang combination. The alternate link built from "link" has neither.
+function assertDistinctAlternates(
+  links: FeedLink[] | undefined,
+  label: string,
+  hasLinkAlternate: boolean,
+): void {
+  const seen = new Set(hasLinkAlternate ? ['|'] : [])
+  links?.forEach((link, j) => {
+    if (link.rel.toLowerCase() !== 'alternate') return
+    const key = `${link.type?.toLowerCase() ?? ''}|${link.hreflang?.toLowerCase() ?? ''}`
+    if (seen.has(key)) {
+      throw new TypeError(
+        `hono-feed: ${label}[${j}] repeats the type and hreflang of another rel="alternate" link (RFC 4287 §4.1.1)`,
+      )
+    }
+    seen.add(key)
   })
 }

@@ -2,19 +2,12 @@ import type { Context } from 'hono'
 import type { CacheControlDirectives, ContentDispositionOptions } from '../types'
 import { serializeCacheControl } from './cache-control'
 import { resolveEtag } from './etag'
+import { hasControlCharacter } from './header-value'
 import { extValue } from './rfc8187'
 
 const ENCODER = new TextEncoder()
 
 export const DEFAULT_CACHE_CONTROL = 'public, max-age=3600'
-
-function hasControlCharacter(value: string): boolean {
-  for (let i = 0; i < value.length; i++) {
-    const code = value.charCodeAt(i)
-    if (code <= 0x1f || code === 0x7f) return true
-  }
-  return false
-}
 
 function assertHeaderSafe(name: string, value: string): void {
   if (hasControlCharacter(value)) {

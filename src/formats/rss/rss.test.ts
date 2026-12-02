@@ -604,6 +604,18 @@ describe('toRSS', () => {
     expect(out).not.toContain('content:encoded')
   })
 
+  it('emits an RSS 1.0 feed with more items than a call can take as arguments', () => {
+    const items = Array.from({ length: 200_000 }, (_, i) => ({
+      title: 'x',
+      link: `https://example.com/${i}`,
+    }))
+    const out = toRSS(
+      { options: { title: 't', link: 'https://example.com/' }, items },
+      { rssVersion: '1.0', feedUrl: 'https://example.com/feed' },
+    )
+    expect(out).toContain('<item rdf:about="https://example.com/199999">')
+  })
+
   it('emits RSS 1.0 (RDF) when rssVersion is 1.0', () => {
     const out = toRSS(input, { rssVersion: '1.0', feedUrl: 'https://example.com/feed' })
     expect(out).toContain('<rdf:RDF')

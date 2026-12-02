@@ -1,3 +1,5 @@
+import { hasControlCharacter } from './header-value'
+
 // FNV-1a 64-bit synchronous hash, used for the default weak ETag. 64 bits pushes the birthday bound for an accidental collision past ~5 billion distinct bodies (vs. ~77k for a 32-bit hash), while staying synchronous instead of relying on async crypto.subtle.
 // The state is two uint32 halves rather than a BigInt, which is ~30x faster on a large feed body. The prime is 2^40 + 0x1b3, so a multiply is `x * 0x1b3` plus `x << 40`, and the latter only touches the high half.
 const FNV_OFFSET_HI = 0xcbf29ce4
@@ -26,9 +28,14 @@ export function weakEtag(body: string): string {
 // A value already shaped like an ETag (`"…"` or `W/"…"`), per RFC 9110 §8.8.3.
 const LOOKS_LIKE_ETAG = /^(W\/)?"[^"]*"$/
 
-/** Use a tag verbatim if it already looks like an ETag (`"…"` / `W/"…"`), otherwise wrap it as a weak validator. */
+/** Use a tag verbatim if it already looks like an ETag (`"…"` / `W/"…"`), otherwise wrap it as a weak validator. Throws `TypeError` for a bare tag containing `"` or a control character. */
 export function normalizeEtag(tag: string): string {
-  return LOOKS_LIKE_ETAG.test(tag) ? tag : `W/"${tag}"`
+  if (LOOKS_LIKE_ETAG.test(tag)) return tag
+  // A quote would end the wrapped tag early, so an If-None-Match echoing it could never match.
+  if (tag.includes('"') || hasControlCharacter(tag)) {
+    throw new TypeError('hono-feed: a custom ETag must not contain `"` or control characters')
+  }
+  return `W/"${tag}"`
 }
 
 /**
