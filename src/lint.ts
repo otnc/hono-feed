@@ -205,8 +205,8 @@ function lintDuplicateIds(items: FeedItem[], warn: Report): void {
   })
 }
 
-// Attribute values that are neither absolute (`scheme:`), protocol-relative, nor a fragment.
-const URL_ATTRIBUTE = /\b(?:src|href|poster)\s*=\s*(["'])(.*?)\1/gi
+// Attribute values that are neither absolute (`scheme:`), protocol-relative, nor a fragment. The name must follow whitespace, so `data-src` or `data-href` isn't read as `src`/`href`.
+const URL_ATTRIBUTE = /(?<=\s)(?:src|href|poster)\s*=\s*(["'])(.*?)\1/gi
 const NOT_RELATIVE = /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i
 
 function relativeUrlsIn(html: string | undefined): string[] {

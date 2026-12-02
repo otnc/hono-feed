@@ -28,8 +28,12 @@ export function toRSS10(input: FeedInput, opts: SerializeOptions): string {
 
   const nodes: Node[] = [el('channel', { 'rdf:about': feedUri }, channel)]
   if (imageUrl) {
-    const img: Node[] = [tag('title', options.title), tag('url', imageUrl)]
-    if (home) img.push(tag('link', home))
+    // <image> requires title/url/link all three; link falls back to the feed URI like the channel's.
+    const img: Node[] = [
+      tag('title', options.title),
+      tag('url', imageUrl),
+      tag('link', home ?? feedUri),
+    ]
     nodes.push(el('image', { 'rdf:about': imageUrl }, img))
   }
   nodes.push(...itemNodes)

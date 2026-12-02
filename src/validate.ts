@@ -1,4 +1,5 @@
 import type { FeedFormat, FeedInput, FeedLink } from './types'
+import { assertValidDate } from './utils/date'
 import { RESERVED_LINK_RELS } from './utils/links'
 import { toList } from './utils/list'
 import { hasIriScheme } from './utils/url'
@@ -108,13 +109,6 @@ export function validateInput(input: FeedInput, format: FeedFormat): void {
       }
     }
   })
-}
-
-function assertValidDate(d: Date | undefined, label: string): void {
-  if (d === undefined) return
-  if (!(d instanceof Date) || Number.isNaN(d.getTime())) {
-    throw new TypeError(`hono-feed: ${label} must be a valid Date`)
-  }
 }
 
 // A link needs a relation and a target, and a relation that has its own field would be emitted twice.

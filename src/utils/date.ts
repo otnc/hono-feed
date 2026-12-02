@@ -1,5 +1,13 @@
 import type { FeedItem } from '../types'
 
+/** Throw a `TypeError` naming `label` unless `d` is unset or a valid `Date`. */
+export function assertValidDate(d: Date | undefined, label: string): void {
+  if (d === undefined) return
+  if (!(d instanceof Date) || Number.isNaN(d.getTime())) {
+    throw new TypeError(`hono-feed: ${label} must be a valid Date`)
+  }
+}
+
 /** RFC822 for RSS. `toUTCString()` yields GMT with a 4-digit year. */
 export function rfc822(date: Date): string {
   return date.toUTCString()

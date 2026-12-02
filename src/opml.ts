@@ -1,6 +1,6 @@
 import type { Context } from 'hono'
 import type { ServeFeedOptions, XmlVersion } from './types'
-import { rfc822 } from './utils/date'
+import { assertValidDate, rfc822 } from './utils/date'
 import { OPML_MIME_TYPE } from './utils/mime'
 import { DEFAULT_CACHE_CONTROL, respond } from './utils/respond'
 import { absolutize } from './utils/url'
@@ -76,7 +76,7 @@ function outlineNode(outline: OpmlOutline, base: string | undefined): Node {
 /**
  * Serialize a list of feed subscriptions as an [OPML 2.0](http://opml.org/spec2.opml) document, the format feed readers use to import and export subscriptions.
  *
- * Throws `TypeError` when an outline has no `text`.
+ * Throws `TypeError` when an outline has no `text`, or when `dateCreated` or `dateModified` is an invalid `Date`.
  *
  * @example
  * ```ts
@@ -90,6 +90,8 @@ function outlineNode(outline: OpmlOutline, base: string | undefined): Node {
  * ```
  */
 export function toOPML(input: OpmlInput, options: OpmlOptions = {}): string {
+  assertValidDate(input.dateCreated, 'OPML "dateCreated"')
+  assertValidDate(input.dateModified, 'OPML "dateModified"')
   assertOutlines(input.outlines, 'outlines')
   const base = options.baseUrl
 
