@@ -6,7 +6,7 @@ Thanks for your interest in improving hono-feed! This guide gets you set up and 
 
 ## Getting set up
 
-You'll need Node.js >= 22.12 (the test tooling requires it; the published package itself supports Node.js >= 20) and [pnpm](https://pnpm.io). If you don't have pnpm, `corepack enable` gives it to you. Then install exactly what the lockfile pins:
+You'll need Node.js 22.18+ or 24.11+ (the build and test tooling requires it; the published package itself supports Node.js >= 20) and [pnpm](https://pnpm.io). If you don't have pnpm, `corepack enable` gives it to you. Then install exactly what the lockfile pins:
 
 ```sh
 pnpm install --frozen-lockfile

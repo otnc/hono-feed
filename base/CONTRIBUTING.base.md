@@ -7,7 +7,7 @@ Thanks for your interest in improving hono-feed! This guide gets you set up and 
 
 ## Getting set up
 
-You'll need Node.js >= 22.12 (the test tooling requires it; the published package itself supports Node.js >= 20) and [pnpm](https://pnpm.io). If you don't have pnpm, `corepack enable` gives it to you. Then install exactly what the lockfile pins:
+You'll need Node.js 22.18+ or 24.11+ (the build and test tooling requires it; the published package itself supports Node.js >= 20) and [pnpm](https://pnpm.io). If you don't have pnpm, `corepack enable` gives it to you. Then install exactly what the lockfile pins:
 :::
 :::kiritan{locale=ja}
 # コントリビュートガイド
@@ -16,7 +16,7 @@ hono-feed の改善に関心を持っていただき、ありがとうござい�
 
 ## 開発環境の準備
 
-Node.js 22.12 以上 (テストツールが要求するためです。公開しているパッケージ自体は Node.js 20 以上をサポートしています)と、[pnpm](https://pnpm.io) が必要です。pnpm がない場合は、`corepack enable` で使えるようになります。そのうえで、ロックファイルが固定している内容をそのままインストールします。
+Node.js 22.18 以上か 24.11 以上 (ビルドとテストのツールが要求するためです。公開しているパッケージ自体は Node.js 20 以上をサポートしています)と、[pnpm](https://pnpm.io) が必要です。pnpm がない場合は、`corepack enable` で使えるようになります。そのうえで、ロックファイルが固定している内容をそのままインストールします。
 :::
 
 ```sh
