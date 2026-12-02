@@ -2,6 +2,29 @@
 
 All notable changes to this project are documented here. This file is generated from commit messages by [git-cliff](https://git-cliff.org) when the `release` workflow runs.
 
+## [1.3.0](https://github.com/otnc/hono-feed/releases/tag/v1.3.0) - 2026-12-02
+
+### Features
+
+- Support Hono v5, including its release candidates
+
+### Bug fixes
+
+- Emit the RSS 1.0 image link, validate OPML dates, narrow a lint rule and release WebSub responses
+- Reject a custom ETag that would be wrapped into a malformed tag
+- Reject Atom alternate links that repeat another's type and hreflang
+- Let Feed.addItems take more items than a call's argument limit
+- Serialize RSS 1.0 feeds with more items than a call's argument limit
+- Require a url on every enclosure
+
+### Refactoring
+
+- Consolidate shared helpers and tidy serializers
+
+### Documentation
+
+- Tighten the README and unify its terminology
+
 ## [1.2.0](https://github.com/otnc/hono-feed/releases/tag/v1.2.0) - 2026-10-14
 
 ### Features
@@ -334,6 +357,7 @@ All notable changes to this project are documented here. This file is generated 
 
 - Add README and CONTRIBUTING
 
+[1.3.0]: https://github.com/otnc/hono-feed/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/otnc/hono-feed/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/otnc/hono-feed/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/otnc/hono-feed/compare/v1.0.0...v1.0.1
