@@ -132,7 +132,7 @@
     "@vitest/coverage-v8": "^5.1.2",
     "fast-xml-parser": "^5.12.1",
     "hono": "^4.13.23",
-    "kiritan": "^0.6.1",
+    "kiritan": "^0.7.1",
     "publint": "^0.3.25",
     "tsup": "^8.5.1",
     "typescript": "^6.0.3",
