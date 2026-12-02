@@ -302,4 +302,21 @@ describe('validateInput', () => {
       validateInput(withSource({ title: 'T', url: 'https://o.example/f' }), 'rss'),
     ).not.toThrow()
   })
+
+  it('requires a url on every enclosure, in every format', () => {
+    const withEnclosures = (enclosure: { url: string; type: string }[]): FeedInput => ({
+      ...valid,
+      items: [{ ...valid.items[0], enclosure }],
+    })
+    const bad = withEnclosures([
+      { url: 'https://example.com/a.mp3', type: 'audio/mpeg' },
+      { url: '', type: 'audio/mpeg' },
+    ])
+    for (const format of ['rss', 'atom', 'json'] as const) {
+      expect(() => validateInput(bad, format)).toThrow(/item\[0\] "enclosure" requires a "url"/)
+    }
+    expect(() =>
+      validateInput(withEnclosures([{ url: '/a.mp3', type: 'audio/mpeg' }]), 'rss'),
+    ).not.toThrow()
+  })
 })
