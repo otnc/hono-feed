@@ -16,7 +16,7 @@
 Serving a feed sounds simple, but the details bite: dates have to be in the exact format each spec wants, text has to be XML-escaped, conditional requests should return `304`, and readers ask for different formats through the `Accept` header. `hono-feed` takes care of all of that. You describe your feed once; it returns a correct HTTP `Response`.
 
 > [!NOTE]
-> No runtime dependencies and only Web Standard APIs, so it runs wherever Hono runs: Cloudflare Workers, Deno, Bun and Node.js. `hono` is a peer dependency, and both v4 and v5 are supported, including the v5 release candidates (`^4 || ^5.0.0-0 || >=5`). Hono v5 is ESM-only and needs Node.js 22.12 or later, where `require()` can still load it.
+> No runtime dependencies and only Web Standard APIs, so it runs wherever Hono runs: Cloudflare Workers, Deno, Bun and Node.js. `hono` is a peer dependency, and both v4 and v5 are supported (`^4 || ^5.0.0-0 || >=5`). hono-feed itself runs on Node.js 20 or later. Hono v5 is ESM-only and needs Node.js 22.12 or later, where `require()` can still load it. On Node.js 20, use Hono v4.
 :::
 :::kiritan{locale=ja}
 > [Hono](https://hono.dev) で RSS、Atom、JSON Feed を仕様どおりに配信するためのライブラリです。
@@ -24,7 +24,7 @@ Serving a feed sounds simple, but the details bite: dates have to be in the exac
 フィードの配信は簡単そうに見えて、細かいところで間違えやすいものです。日付は仕様ごとに決まった形式で書き、テキストは XML エスケープし、条件付きリクエストには `304` を返す必要があります。リーダーによって、`Accept` ヘッダーで求めるフォーマットも違います。`hono-feed` はこれらをまとめて処理します。フィードの内容を一度書けば、正しい HTTP の `Response` が返ります。
 
 > [!NOTE]
-> 実行時の依存はなく、Web 標準の API だけを使っています。そのため Cloudflare Workers、Deno、Bun、Node.js など、Hono が動く環境ならどこでも動きます。`hono` は peer dependency で、v4 と v5 に対応しています。v5 のリリース候補も対象です (`^4 || ^5.0.0-0 || >=5`)。Hono v5 は ESM 専用で Node.js 22.12 以上が必要ですが、このバージョンの Node.js なら `require()` でも読み込めます。
+> 実行時の依存はなく、Web 標準の API だけを使っています。そのため Cloudflare Workers、Deno、Bun、Node.js など、Hono が動く環境ならどこでも動きます。`hono` は peer dependency で、v4 と v5 に対応しています (`^4 || ^5.0.0-0 || >=5`)。hono-feed 自体は Node.js 20 以上で動きます。Hono v5 は ESM 専用で Node.js 22.12 以上が必要ですが、このバージョンの Node.js なら `require()` でも読み込めます。Node.js 20 では Hono v4 を使ってください。
 :::
 
 :::kiritan{locale=en}
