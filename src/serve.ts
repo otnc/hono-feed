@@ -30,6 +30,7 @@ import {
   etagMatches,
   extraHeaders,
   isConditionalMethod,
+  notModified,
   respond,
 } from './utils/respond'
 import { absolutize } from './utils/url'
@@ -140,7 +141,7 @@ function serveWithEtagFrom(
     // RFC 9110 §15.4.5: a 304 MUST carry the same Vary a 200 for this request would have.
     if (negotiation.negotiated) headers.Vary = 'Accept'
     Object.assign(headers, extraHeaders(options))
-    return c.body(null, 304, headers)
+    return notModified(c, headers)
   }
   return resolveInput(input, (resolved) =>
     finishServeFeed(c, resolved, options, negotiation, etagValue),
