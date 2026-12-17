@@ -34,8 +34,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The oldest version the `hono` peer range allows, and the v5 release candidate (`next`).
-        hono: ['4.0.0', next]
+        # The main job runs on Hono v5 (the devDependency). These cover v4: the oldest version
+        # the `hono` peer range allows, and the latest v4 release.
+        hono: ['4.0.0', '4']
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
