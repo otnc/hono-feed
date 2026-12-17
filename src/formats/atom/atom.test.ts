@@ -88,6 +88,22 @@ describe('toAtom', () => {
     )
   })
 
+  it('throws for Atom 0.3 without a feed "link", which 0.3 requires as rel="alternate"', () => {
+    const idOnly = {
+      options: {
+        title: 't',
+        id: 'https://example.com/feed',
+        author: { name: 'a' },
+        updated: new Date(),
+      },
+      items: [],
+    }
+    expect(() => toAtom(idOnly, { atomVersion: '0.3', suppressDeprecationWarnings: true })).toThrow(
+      /Atom 0.3 requires "link"/,
+    )
+    expect(() => toAtom(idOnly)).not.toThrow()
+  })
+
   it('throws when an entry has neither id nor link', () => {
     const noEntryId = {
       options: { title: 't', link: 'https://example.com/' },
@@ -328,12 +344,12 @@ describe('toAtom', () => {
   })
 
   describe('Atom 0.3 optional fields', () => {
-    it('emits tagline and copyright, and omits <link> when link is absent', () => {
+    it('emits tagline and copyright', () => {
       const out = toAtom(
         {
           options: {
             title: 't',
-            id: 'https://example.com/',
+            link: 'https://example.com/',
             description: 'a tagline',
             copyright: '© otnc',
           },
@@ -343,7 +359,6 @@ describe('toAtom', () => {
       )
       expect(out).toContain('<tagline>a tagline</tagline>')
       expect(out).toContain('<copyright>© otnc</copyright>')
-      expect(out).not.toContain('<link')
     })
 
     it('emits a summary from description when content is absent', () => {
