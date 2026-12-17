@@ -369,6 +369,8 @@ feed.addItem({
 
 `Enclosure.length` は共通モデルでは省略可能ですが、RSS の `<enclosure>` ではこの属性が必須です。未設定の場合、RSS Best Practices Profile ("If the length of an enclosure cannot be determined, a publisher SHOULD use a length of zero")に従い、RSS は `length="0"` を出力します。JSON Feed では省略可能なので、代わりに `size_in_bytes` を出力しません。
 
+記事には enclosure を複数設定できます。RSS Best Practices Profile は 1 記事に 1 つを推奨しているので、RSS は最初の 1 つだけを出力します。Atom で数が制限されているのは `rel="alternate"` のリンクだけなので ([RFC 4287 §4.1.2](https://www.rfc-editor.org/rfc/rfc4287#section-4.1.2))、enclosure ごとに `<link rel="enclosure">` を出力します。JSON Feed では全部を `attachments` に入れます。
+
 記事の `comments` の URL は、RSS 2.0 では `<comments>`、Atom 1.0 では `<link rel="replies">` (RFC 4685)になります。JSON Feed には対応するものがありません。
 
 > [!TIP]

@@ -395,7 +395,7 @@ describe('Atom enclosure mapping (RFC 4287 §4.2.7.2)', () => {
     expect(xml).not.toContain('1800')
   })
 
-  it('ignores enclosure.title (JSON Feed-only attachment field, no Atom mapping)', () => {
+  it('maps enclosure.title to the link title attribute (RFC 4287 §4.2.7.5)', () => {
     const xml = toAtom({
       ...withEnclosure,
       items: [
@@ -410,8 +410,35 @@ describe('Atom enclosure mapping (RFC 4287 §4.2.7.2)', () => {
       ],
     })
     expect(xml).toContain(
-      '<link rel="enclosure" href="https://example.com/ep1.mp3" type="audio/mpeg"/>',
+      '<link rel="enclosure" href="https://example.com/ep1.mp3" type="audio/mpeg" title="Episode 1"/>',
     )
-    expect(xml).not.toContain('Episode 1')
+  })
+
+  describe('several enclosures on one item (RFC 4287 limits only rel="alternate")', () => {
+    const withTwo: FeedInput = {
+      ...withEnclosure,
+      items: [
+        {
+          ...withEnclosure.items[0],
+          enclosure: [
+            { url: 'https://example.com/ep1.mp3', type: 'audio/mpeg' },
+            { url: 'https://example.com/ep1.ogg', type: 'audio/ogg' },
+          ],
+        },
+      ],
+    }
+    const enclosureLinks = (xml: string) => xml.match(/<link rel="enclosure"[^>]*>/g)
+
+    it('Atom 1.0 emits one link per enclosure, in order', () => {
+      expect(enclosureLinks(toAtom(withTwo))).toEqual([
+        '<link rel="enclosure" href="https://example.com/ep1.mp3" type="audio/mpeg"/>',
+        '<link rel="enclosure" href="https://example.com/ep1.ogg" type="audio/ogg"/>',
+      ])
+    })
+
+    it('Atom 0.3 does the same', () => {
+      const xml = toAtom(withTwo, { atomVersion: '0.3', suppressDeprecationWarnings: true })
+      expect(enclosureLinks(xml)).toHaveLength(2)
+    })
   })
 })
