@@ -34,8 +34,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The oldest version the `hono` peer range allows, and the v5 release candidate (`next`).
-        hono: ['4.0.0', next]
+        # The main job runs on Hono v5 (the devDependency). These cover v4: the oldest version
+        # the `hono` peer range allows, and the latest v4 release.
+        hono: ['4.0.0', '4']
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -48,3 +49,36 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm add -D hono@${{ matrix.hono }}
       - run: pnpm run test
+
+  # `engines.node` still allows Node.js 20, which Hono v4 supports, but the dev toolchain (vitest, tsup)
+  # needs 22+. So the package is built on 24 and only installed and run on 20, as a user would.
+  node20:
+    name: node20 (hono@${{ matrix.hono }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        hono: ['4.0.0', '4']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: pnpm pack --pack-destination "$RUNNER_TEMP"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+      - name: Serve a feed from the packed tarball
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir consumer && cd consumer
+          npm init -y
+          npm install --no-audit --no-fund "$RUNNER_TEMP"/hono-feed-*.tgz hono@${{ matrix.hono }}
+          cp "$GITHUB_WORKSPACE/scripts/consumer-smoke.mjs" .
+          node consumer-smoke.mjs

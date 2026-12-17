@@ -131,7 +131,7 @@
     "@biomejs/biome": "2.6.9",
     "@vitest/coverage-v8": "^5.1.2",
     "fast-xml-parser": "^5.12.1",
-    "hono": "^4.13.23",
+    "hono": "^5.0.3",
     "kiritan": "^0.7.1",
     "publint": "^0.3.25",
     "tsup": "^9.0.0",
