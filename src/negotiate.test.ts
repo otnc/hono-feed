@@ -138,6 +138,12 @@ describe('negotiateFormat', () => {
     expect(negotiateFormat('application/rss+xml;q=0, */*;q=0', 'rss')).toBeNull()
   })
 
+  it("a format's own media type outranks a generic one that stands in for it", () => {
+    expect(negotiateFormat('application/rss+xml;q=0, application/xml', 'rss')).toBeNull()
+    expect(negotiateFormat('application/feed+json;q=0, application/json', 'json')).toBeNull()
+    expect(negotiateFormat('application/xml;q=0, application/rss+xml', 'rss')).toBe('rss')
+  })
+
   it('a q=0 entry for an unmapped type is a no-op (does not reject anything)', () => {
     expect(negotiateFormat('text/plain;q=0, application/json', 'rss')).toBe('json')
   })
