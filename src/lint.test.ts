@@ -225,6 +225,13 @@ describe('lintInput rules', () => {
     expect(lintInput(withItem({ content: '<a data-href="/x" nohref="/y">' }), 'atom')).toEqual([])
   })
 
+  it('does not read "href=" written inside another attribute value, or in text, as a URL', () => {
+    const quoted = withItem({
+      content: '<img alt="see href=\'/x\'" src="https://a.test/a.png"><p>href="/y"</p>',
+    })
+    expect(lintInput(quoted, 'atom')).toEqual([])
+  })
+
   it('flags an enclosure with no type or a zero length', () => {
     const noLength = withItem({ enclosure: { url: 'https://a.test/a.mp3', type: 'audio/mpeg' } })
     expect(lintInput(noLength, 'rss')).toEqual([expect.stringMatching(/no "length"/)])
