@@ -546,7 +546,7 @@ export interface ServeFeedOptions {
   /**
    * Emit an ETag and answer conditional requests with 304.
    * - `true` (default): a weak FNV-1a-64 hash of the body.
-   * - a function: return your own tag for the body (e.g. from a revision you already track). Used verbatim if it looks like an ETag (`"…"` / `W/"…"`), otherwise wrapped as `W/"…"`; a bare tag containing `"` or a control character throws `TypeError`.
+   * - a function: return your own tag for the body (e.g. from a revision you already track). Used verbatim if it is already an entity-tag (`"…"` / `W/"…"`), otherwise wrapped as `W/"…"`. Throws `TypeError` when the characters inside the quotes aren't valid in an entity-tag (RFC 9110 §8.8.3): a `"`, a space, a control character or anything outside Latin-1.
    * - `false`: no ETag.
    */
   etag?: boolean | ((body: string) => string)
