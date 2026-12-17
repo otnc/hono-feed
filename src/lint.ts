@@ -1,4 +1,5 @@
 import type { FeedFormat, FeedInput, FeedItem, FeedOptions } from './types'
+import { urlAttributeValues } from './utils/html'
 import { toList } from './utils/list'
 
 /** Stable identifier of a lint rule, for `LintOptions.ignore`. */
@@ -205,16 +206,14 @@ function lintDuplicateIds(items: FeedItem[], warn: Report): void {
   })
 }
 
-// Attribute values that are neither absolute (`scheme:`), protocol-relative, nor a fragment. The name must follow whitespace, so `data-src` or `data-href` isn't read as `src`/`href`.
-const URL_ATTRIBUTE = /(?<=\s)(?:src|href|poster)\s*=\s*(["'])(.*?)\1/gi
+// Neither absolute (`scheme:`), protocol-relative, nor a fragment.
 const NOT_RELATIVE = /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i
 
+// srcset holds a list of candidates rather than one URL, so it's left to absolutizeContent.
 function relativeUrlsIn(html: string | undefined): string[] {
   if (!html) return []
-  const found: string[] = []
-  for (const match of html.matchAll(URL_ATTRIBUTE)) {
-    const url = match[2].trim()
-    if (url && !NOT_RELATIVE.test(url)) found.push(url)
-  }
-  return found
+  return urlAttributeValues(html)
+    .filter(({ name }) => name !== 'srcset')
+    .map(({ value }) => value.trim())
+    .filter((url) => url && !NOT_RELATIVE.test(url))
 }

@@ -53,6 +53,12 @@ describe('absolutizeHtml', () => {
     )
   })
 
+  it('does not rewrite "href=" or "src=" written inside another attribute value', () => {
+    expect(absolutizeHtml('<img alt="see href=foo" title=\'src="/t"\' src="a.png">', base)).toBe(
+      '<img alt="see href=foo" title=\'src="/t"\' src="https://example.com/blog/a.png">',
+    )
+  })
+
   it('does not rewrite attributes that merely end in src/href', () => {
     const html = '<div data-src="/a" data-href="/b" nosrc="/c">'
     expect(absolutizeHtml(html, base)).toBe(html)

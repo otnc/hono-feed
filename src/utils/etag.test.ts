@@ -32,6 +32,16 @@ describe('resolveEtag', () => {
     expect(() => resolveEtag('body', () => 'rev	42')).toThrow(TypeError)
   })
 
+  it('rejects an already-quoted tag whose characters are not etagc (RFC 9110 §8.8.3)', () => {
+    expect(() => resolveEtag('body', () => '"a\nb"')).toThrow(TypeError)
+    expect(() => resolveEtag('body', () => 'W/"a b"')).toThrow(TypeError)
+    expect(() => resolveEtag('body', () => '"版"')).toThrow(TypeError)
+  })
+
+  it('rejects a bare tag that would wrap into a malformed entity-tag', () => {
+    expect(() => resolveEtag('body', () => 'rev 42')).toThrow(TypeError)
+  })
+
   it('passes the body through to the custom function', () => {
     expect(resolveEtag('the-body', (body) => body.toUpperCase())).toBe('W/"THE-BODY"')
   })

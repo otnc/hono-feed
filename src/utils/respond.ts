@@ -1,6 +1,7 @@
 import type { Context } from 'hono'
 import type { CacheControlDirectives, ContentDispositionOptions } from '../types'
 import { serializeCacheControl } from './cache-control'
+import { parseHttpDate } from './date'
 import { resolveEtag } from './etag'
 import { hasControlCharacter } from './header-value'
 import { extValue } from './rfc8187'
@@ -84,13 +85,23 @@ function isNotModified(
   if (updatedDate) {
     const ims = c.req.header('if-modified-since')
     if (ims) {
-      const since = Date.parse(ims)
-      if (!Number.isNaN(since)) {
-        return Math.floor(updatedDate.getTime() / 1000) <= Math.floor(since / 1000)
-      }
+      const since = parseHttpDate(ims)
+      if (since !== undefined) return Math.floor(updatedDate.getTime() / 1000) <= since / 1000
     }
   }
   return false
+}
+
+// RFC 9110 §15.4.5: a 304 SHOULD NOT carry representation metadata beyond what helps a cache update its stored response. Last-Modified does that only when there's no ETag to go by.
+const NOT_MODIFIED_OMITTED: ReadonlySet<string> = new Set(['Content-Type', 'Content-Disposition'])
+
+/** A 304 with the given 200 headers, minus the representation metadata a 304 should leave off. */
+export function notModified(c: Context, headers: Record<string, string>): Response {
+  const kept = Object.entries(headers).filter(
+    ([name]) =>
+      !NOT_MODIFIED_OMITTED.has(name) && !(name === 'Last-Modified' && headers.ETag !== undefined),
+  )
+  return c.body(null, 304, Object.fromEntries(kept))
 }
 
 export interface RespondOptions {
@@ -128,9 +139,7 @@ export function respond(c: Context, body: string, options: RespondOptions): Resp
 
   if (options.updated) headers['Last-Modified'] = options.updated.toUTCString()
 
-  if (isNotModified(c, etagValue, options.updated)) {
-    return c.body(null, 304, headers)
-  }
+  if (isNotModified(c, etagValue, options.updated)) return notModified(c, headers)
 
   const bytes = ENCODER.encode(body)
   headers['Content-Length'] = String(bytes.length)

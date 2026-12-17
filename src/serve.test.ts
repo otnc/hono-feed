@@ -468,6 +468,36 @@ describe('serveFeed', () => {
       expect(res.status).toBe(200)
     })
 
+    it('ignores an If-Modified-Since that is a date but not an HTTP-date (RFC 9110 §13.1.3)', async () => {
+      const res = await app().request('/feed', {
+        headers: { 'if-modified-since': '2026-07-01' },
+      })
+      expect(res.status).toBe(200)
+    })
+
+    it('leaves representation metadata off a 304, keeping Last-Modified only without an ETag (RFC 9110 §15.4.5)', async () => {
+      const a = new Hono()
+      a.get('/feed', (c) => serveFeed(c, buildFeed(), { contentDisposition: 'inline' }))
+      a.get('/no-etag', (c) => serveFeed(c, buildFeed(), { etag: false }))
+      const first = await a.request('/feed')
+      const byEtag = await a.request('/feed', {
+        headers: { 'if-none-match': first.headers.get('etag') ?? '' },
+      })
+      expect(byEtag.status).toBe(304)
+      expect(byEtag.headers.get('content-type')).toBeNull()
+      expect(byEtag.headers.get('content-disposition')).toBeNull()
+      expect(byEtag.headers.get('last-modified')).toBeNull()
+      expect(byEtag.headers.get('etag')).toBe(first.headers.get('etag'))
+      expect(byEtag.headers.get('cache-control')).toBe('public, max-age=3600')
+
+      const byDate = await a.request('/no-etag', {
+        headers: { 'if-modified-since': 'Wed, 01 Jul 2026 00:00:00 GMT' },
+      })
+      expect(byDate.status).toBe(304)
+      expect(byDate.headers.get('content-type')).toBeNull()
+      expect(byDate.headers.get('last-modified')).toBe('Mon, 29 Jun 2026 00:00:00 GMT')
+    })
+
     it('ignores If-Modified-Since when If-None-Match is present, even with no ETag to compare (RFC 9110 §13.1.3)', async () => {
       const a = new Hono()
       a.get('/feed', (c) => serveFeed(c, buildFeed(), { etag: false }))
@@ -694,6 +724,16 @@ describe('serveFeed: etagFrom', () => {
       },
     })
     expect(res.status).toBe(200)
+  })
+
+  it('leaves Content-Disposition off the etagFrom 304 short-circuit', async () => {
+    const a = new Hono()
+    a.get('/feed', (c) =>
+      serveFeed(c, buildFeed(), { etagFrom: () => 'rev-7', contentDisposition: 'inline' }),
+    )
+    const res = await a.request('/feed', { headers: { 'if-none-match': 'W/"rev-7"' } })
+    expect(res.status).toBe(304)
+    expect(res.headers.get('content-disposition')).toBeNull()
   })
 
   it('still answers a satisfied If-Modified-Since with 304 when there is no If-None-Match', async () => {

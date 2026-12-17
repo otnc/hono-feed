@@ -12,10 +12,12 @@ export function toAtom03(input: FeedInput, opts: SerializeOptions): string {
   const base = opts.baseUrl
 
   const { link, feedId } = atomFeedIdentity(options, opts, 'Atom 0.3 feed')
+  // Unlike 1.0, 0.3 requires the feed's rel="alternate" link, and neither the id nor the self URL is a page to stand in for it.
+  if (!link) throw new TypeError('hono-feed: Atom 0.3 requires "link"')
 
   const feed: Node[] = [tag('title', options.title)]
   if (options.description) feed.push(tag('tagline', options.description))
-  if (link) feed.push(el('link', { rel: 'alternate', type: 'text/html', href: link }))
+  feed.push(el('link', { rel: 'alternate', type: 'text/html', href: link }))
   feed.push(tag('modified', rfc3339(options.updated ?? latestDate(items) ?? new Date())))
   feed.push(...atomPeople(options.author, undefined, 'url'))
   feed.push(tag('generator', options.generator ?? 'hono-feed'))

@@ -25,6 +25,13 @@ const MIME_FORMAT: Record<string, FeedFormat> = {
   'text/xml': 'rss',
 }
 
+// Generic types that stand in for a format. The format's own type is the more specific match, so `application/rss+xml;q=0, application/xml` still rejects RSS.
+const GENERIC_TYPES: ReadonlySet<string> = new Set([
+  'application/json',
+  'application/xml',
+  'text/xml',
+])
+
 // Guards built from the arrays in types.ts, so the accepted literals live in exactly one place.
 function memberGuard<T extends string>(values: readonly T[]): (v: unknown) => v is T {
   const set = new Set<string>(values)
@@ -62,11 +69,11 @@ export function formatFromExtension(pathname: string): FeedFormat | null {
   return null
 }
 
-// specificity: type/subtype (2) > type/* (1) > */* (0)
+// specificity: a format's own type (3) > a generic type/subtype (2) > type/* (1) > */* (0)
 function specificity(e: AcceptEntry): number {
   if (e.type === '*') return 0
   if (e.subtype === '*') return 1
-  return 2
+  return GENERIC_TYPES.has(`${e.type}/${e.subtype}`) ? 2 : 3
 }
 
 // Split on `delim` outside a quoted-string (RFC 9110 §5.6.4), for both the "," between Accept entries and the ";" between params, so a quoted value like `profile="a,b"` stays intact.
@@ -143,7 +150,7 @@ function resolveEntry(e: AcceptEntry): FeedFormat | 'all' | null {
 /**
  * Per-format effective q, per RFC 9110 §12.5.1: the most specific matching media range decides the q regardless of its value, so an exact match outranks a wildcard even at q=0. A format with no matching entry is left out of the map ("no opinion"), unlike a q=0 match (rejection).
  *
- * Ties on specificity keep the entry `parseAccept` sorted first (the higher q), which only matters when a client lists synonyms such as `application/xml` and `application/rss+xml`.
+ * A format's own type is more specific than a generic one standing in for it (`application/rss+xml` over `application/xml`). Ties keep the entry `parseAccept` sorted first (the higher q).
  */
 function effectiveQs(entries: AcceptEntry[]): Map<FeedFormat, number> {
   const best = new Map<FeedFormat, { specificity: number; q: number }>()

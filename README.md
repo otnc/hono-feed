@@ -278,7 +278,7 @@ app.get('/feed', (c) =>
 Things to know:
 
 - Only `If-None-Match` can be checked this early, because there is no `updated` date yet for `If-Modified-Since`. RFC 9110 §13.1.3 has a request with `If-None-Match` ignore `If-Modified-Since` anyway, so the common revalidation case is covered. A request with only `If-Modified-Since` resolves `input` as usual.
-- On a miss, the `etagFrom` value becomes the response's `ETag`, and the `etag` option is ignored. It is used as-is or wrapped in `W/"…"` by the same rule as a custom `etag` function. A bare tag that contains `"` or a control character throws, since the wrapped tag would be malformed and never match.
+- On a miss, the `etagFrom` value becomes the response's `ETag`, and the `etag` option is ignored. It is used as-is or wrapped in `W/"…"` by the same rule as a custom `etag` function. A tag that contains `"`, a space, a control character or a character outside Latin-1 throws, quoted or not, since it would be a malformed ETag ([RFC 9110 §8.8.3](https://www.rfc-editor.org/rfc/rfc9110#section-8.8.3)).
 - `strictAccept`'s `406` and an invalid `?version=`'s `400` are both resolved before `etagFrom` or `input` are ever touched.
 
 ## Sharing options with middleware
