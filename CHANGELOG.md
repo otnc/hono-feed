@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented here. This file is generated from commit messages by [git-cliff](https://git-cliff.org) when the `release` workflow runs.
 
+## [1.3.1](https://github.com/otnc/hono-feed/releases/tag/v1.3.1) - 2026-12-17
+
+### Bug fixes
+
+- Keep text inside attribute values out of absolutizeContent and the relative-url lint
+- Rank a feed's own media type above a generic one in Accept negotiation
+- Follow RFC 9110 for 304 headers and If-Modified-Since
+- Reject custom ETags that are not valid entity-tags
+- Require "link" for Atom 0.3
+- Emit every Atom enclosure, with its title
+
+### Documentation
+
+- Drop the v5 release-candidate note and point Node.js 20 users to Hono v4
+
 ## [1.3.0](https://github.com/otnc/hono-feed/releases/tag/v1.3.0) - 2026-12-02
 
 ### Features
@@ -357,6 +372,7 @@ All notable changes to this project are documented here. This file is generated 
 
 - Add README and CONTRIBUTING
 
+[1.3.1]: https://github.com/otnc/hono-feed/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/otnc/hono-feed/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/otnc/hono-feed/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/otnc/hono-feed/compare/v1.0.1...v1.1.0
