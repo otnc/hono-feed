@@ -553,6 +553,8 @@ Deprecated versions add a few more, such as `language` for RSS 0.91, with equall
 
 `Enclosure.length` is optional in the shared model, but RSS's `<enclosure>` requires the attribute. When it's unset, RSS emits `length="0"`, following the RSS Best Practices Profile ("If the length of an enclosure cannot be determined, a publisher SHOULD use a length of zero"). JSON Feed omits `size_in_bytes` instead, since it's optional there.
 
+An item can have several enclosures. RSS keeps only the first, as the RSS Best Practices Profile recommends one per item. Atom limits only `rel="alternate"` links ([RFC 4287 §4.1.2](https://www.rfc-editor.org/rfc/rfc4287#section-4.1.2)), so it emits a `<link rel="enclosure">` for each one, and JSON Feed lists them all in `attachments`.
+
 An item's `comments` URL becomes `<comments>` in RSS 2.0 and `<link rel="replies">` (RFC 4685) in Atom 1.0; JSON Feed has no equivalent.
 
 > [!TIP]
@@ -570,6 +572,8 @@ An item's `comments` URL becomes `<comments>` in RSS 2.0 and `<link rel="replies
 非推奨のバージョンでは、要件がいくつか増えます。たとえば RSS 0.91 では `language` が必須です。これらも同じように具体的なエラーメッセージで知らせます。
 
 `Enclosure.length` は共通モデルでは省略可能ですが、RSS の `<enclosure>` ではこの属性が必須です。未設定の場合、RSS Best Practices Profile ("If the length of an enclosure cannot be determined, a publisher SHOULD use a length of zero")に従い、RSS は `length="0"` を出力します。JSON Feed では省略可能なので、代わりに `size_in_bytes` を出力しません。
+
+記事には enclosure を複数設定できます。RSS Best Practices Profile は 1 記事に 1 つを推奨しているので、RSS は最初の 1 つだけを出力します。Atom で数が制限されているのは `rel="alternate"` のリンクだけなので ([RFC 4287 §4.1.2](https://www.rfc-editor.org/rfc/rfc4287#section-4.1.2))、enclosure ごとに `<link rel="enclosure">` を出力します。JSON Feed では全部を `attachments` に入れます。
 
 記事の `comments` の URL は、RSS 2.0 では `<comments>`、Atom 1.0 では `<link rel="replies">` (RFC 4685)になります。JSON Feed には対応するものがありません。
 

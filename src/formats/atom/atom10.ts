@@ -6,7 +6,7 @@ import { pagingMarker, pagingRels } from '../../utils/paging'
 import { absolutize } from '../../utils/url'
 import { el, type Node, specToNode, tag, xmlDocument } from '../../utils/xml'
 import { hasMedia, MEDIA_NS, mediaItemNodes } from '../media'
-import { atomCategories, atomEnclosureLink, atomPeople } from './elements'
+import { atomCategories, atomEnclosureLinks, atomPeople } from './elements'
 import { atomFeedIdentity, requireAtomId } from './identity'
 
 // Atom 1.0 (RFC 4287).
@@ -86,9 +86,7 @@ function atomEntry10(item: FeedItem, options: FeedOptions, base?: string): Node 
   ch.push(...atomPeople(item.author, item.contributors, 'uri'))
   ch.push(...atomCategories(item.categories))
 
-  // RFC 4287 §4.2.7.2: rel="enclosure" identifies a related, potentially large resource. Atom, like RSS, supports at most one; keep only the first.
-  const enclosure = toList(item.enclosure).at(0)
-  if (enclosure) ch.push(atomEnclosureLink(enclosure, base))
+  ch.push(...atomEnclosureLinks(item.enclosure, base))
 
   ch.push(...mediaItemNodes(item, options, base))
 

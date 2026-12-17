@@ -432,7 +432,7 @@ export interface FeedItem {
   /** Atom updated / JSON date_modified. */
   updated?: Date
   categories?: Category[]
-  /** RSS enclosure (first only) / Atom link rel="enclosure" (first only) / JSON attachments. */
+  /** RSS enclosure (first only, as the RSS Best Practices Profile recommends) / Atom link rel="enclosure" (one per enclosure) / JSON attachments. */
   enclosure?: Enclosure | Enclosure[]
   /** URL of the item's comments page. RSS 2.0 `<comments>` / Atom 1.0 `<link rel="replies">` (RFC 4685); no JSON Feed mapping. */
   comments?: string

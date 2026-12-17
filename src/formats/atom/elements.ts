@@ -36,12 +36,20 @@ export function atomCategories(categories: Category[] | undefined): Node[] {
   )
 }
 
-/** `<link rel="enclosure">` (RFC 4287 §4.2.7.2); 0.3's link draft defines it the same way. */
-export function atomEnclosureLink(enclosure: Enclosure, base: string | undefined): Node {
-  return el('link', {
-    rel: 'enclosure',
-    href: absolutize(enclosure.url, base),
-    type: enclosure.type,
-    length: enclosure.length,
-  })
+/**
+ * One `<link rel="enclosure">` per enclosure (RFC 4287 §4.2.7.2); 0.3's link draft defines it the same way. Unlike RSS, Atom limits only `rel="alternate"` links, so every enclosure is kept.
+ */
+export function atomEnclosureLinks(
+  enclosures: Enclosure | Enclosure[] | undefined,
+  base: string | undefined,
+): Node[] {
+  return toList(enclosures).map((enclosure) =>
+    el('link', {
+      rel: 'enclosure',
+      href: absolutize(enclosure.url, base),
+      type: enclosure.type,
+      length: enclosure.length,
+      title: enclosure.title,
+    }),
+  )
 }
